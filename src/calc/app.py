@@ -127,8 +127,11 @@ def save_last(op,args,res):
     else:
         timestamp = time.time()
         payload = {'timestamp': timestamp, 'op': op, 'args': args, 'res': res}
-        requests.post('https://dbm:5000/notify', json=payload, verify='/run/secrets/dbm_cert')
+        requests.post('https://dbm:5000/notify', 
+                      json=payload, 
+                      timeout=5,
+                      verify='/run/secrets/dbm_cert')
         
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run()

@@ -1,5 +1,5 @@
 from flask import Flask, request, make_response, jsonify
-import time, os, threading, requests
+import time, os, threading, requests, ast
 
 app = Flask(__name__)
 
@@ -39,7 +39,8 @@ def reduce():
     lst = request.args.get('lst', type=str)
     if op and lst:
         try:
-            lst = eval(lst)
+            lst = ast.literal_eval(lst)
+
         except Exception:
             return make_response('Invalid input\n', 400)
         if not isinstance(lst, list):
@@ -72,4 +73,4 @@ def save_last(op,args,res):
         requests.post('https://dbm:5000/notify', json=payload, verify='/run/secrets/dbm_cert')
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    app.run()

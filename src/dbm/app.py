@@ -8,7 +8,7 @@ port = "27017"
 database = "my_database"
 
 #This should be detected by Bandit :)
-password = "password"
+password = None
 
 with open('/run/secrets/db_password', 'r') as file:    
     password = file.read().strip()

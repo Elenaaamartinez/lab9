@@ -45,7 +45,7 @@ def math(op):
             if a is None or b is None:
                 return make_response('Invalid input\n', 400)
             URL = CALC_URL + f'/{op}?a={a}&b={b}'
-        x = requests.get(URL, verify=CALC_CERT)
+        x = requests.get(URL, verify=CALC_CERT, timeout=5)
         x.raise_for_status()
         res = x.json()
         return res
@@ -82,7 +82,7 @@ def string(op):
 
 def string_request(URL_API):
     try:
-        x = requests.get(URL_API, verify=STRING_CERT)
+        x = requests.get(URL_API, verify=STRING_CERT, timeout=5)
         x.raise_for_status()
         return x.json()
     except ConnectionError:
@@ -93,7 +93,7 @@ def string_request(URL_API):
 @app.route('/getAll')
 def getAll():
     try:
-        x = requests.get(DB_MANAGER_URL + '/getAll', verify=DBM_CERT)
+        x = requests.get(DB_MANAGER_URL + '/getAll', verify=DBM_CERT, timeout=5)
         x.raise_for_status()
         return x.json()
     except ConnectionError:
