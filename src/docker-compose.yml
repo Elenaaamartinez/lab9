@@ -1,0 +1,91 @@
+services:
+  gateway:
+    build: ./gateway
+    ports:
+      - 5000:5000
+    depends_on:
+      - calc
+      - string
+      - dbm
+    secrets:
+      - gateway_cert
+      - gateway_key
+      - calc_cert
+      - string_cert
+      - dbm_cert
+
+  calc:
+    build: ./calc
+    depends_on:
+      - dbm
+    secrets:
+      - calc_cert
+      - calc_key
+      - dbm_cert
+
+  string:
+    build: ./string
+    depends_on:
+      - dbm
+    secrets:
+      - string_cert
+      - string_key
+      - dbm_cert
+
+  dbm:
+    build: ./dbm
+    depends_on:
+      - db
+    secrets:
+      - dbm_cert
+      - dbm_key
+      - db_password
+      
+  db:
+    image: mongo:latest
+    ports:
+      - '27017:27017'
+    volumes:
+      - dbdata:/data/db
+      - configdata:/data/configdb  
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_DATABASE: admin
+      MONGO_INITDB_ROOT_PASSWORD_FILE: /run/secrets/mongodb_password
+    command: mongod --auth --quiet --logpath /dev/null 
+      --tlsAllowConnectionsWithoutCertificates
+      --tlsMode preferTLS
+      --tlsCertificateKeyFile /run/secrets/mongodb_certkey
+      --tlsCAFile /run/secrets/mongodb_certkey
+    secrets:
+      - mongodb_password
+      - mongodb_certkey
+
+volumes:
+  dbdata:
+  configdata:
+
+secrets:
+  gateway_cert:
+    file: ./secrets/certgateway.pem
+  gateway_key:
+    file: ./secrets/keygateway.pem
+  calc_cert:
+    file: ./secrets/certcalc.pem
+  calc_key:
+    file: ./secrets/keycalc.pem
+  string_cert:
+    file: ./secrets/certstring.pem
+  string_key:
+    file: ./secrets/keystring.pem
+  dbm_cert:
+    file: ./secrets/certdbm.pem
+  dbm_key:
+    file: ./secrets/keydbm.pem
+  mongodb_certkey:
+    file: ./secrets/mongo.pem
+  mongodb_password:
+    file: ./secrets/mongo_password.txt
+  db_password:
+    file: ./secrets/mongo_password.txt
+#in this example I used the same certificate and key for all services, but you should use different ones for each service

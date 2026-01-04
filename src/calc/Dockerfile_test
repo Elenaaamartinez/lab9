@@ -1,0 +1,17 @@
+#Build this image from the src directory
+FROM python:3.12-slim
+
+WORKDIR /app
+
+COPY ./calc/requirements.txt .
+
+RUN pip install -r requirements.txt
+
+COPY app*.py .
+COPY ./secrets/cert.pem /run/secrets/cert
+COPY ./secrets/key.pem /run/secrets/key
+
+
+EXPOSE 5000
+
+CMD ["flask", "run", "--host=0.0.0.0", "--port=5000", "--cert=/run/secrets/calc_cert", "--key=/run/secrets/calc_key"]
